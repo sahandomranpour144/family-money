@@ -1,12 +1,12 @@
 <script lang="ts">
-  /** Progress ring. `ratio` may exceed 1; the ring then fills and turns critical. */
-  let { ratio, label }: { ratio: number; label: string } = $props();
+  /** Progress ring. A spending ring turns critical past 100%. */
+  let { ratio, label, kind = 'spend', size = 96 }: { ratio: number; label: string; kind?: 'good' | 'spend'; size?: number } = $props();
   const R = 42;
   const C = 2 * Math.PI * R;
   const filled = $derived(Math.min(Math.max(ratio, 0), 1) * C);
 </script>
 
-<svg viewBox="0 0 100 100" width="96" height="96" role="img" aria-label={label}>
+<svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label={label}>
   <circle cx="50" cy="50" r={R} fill="none" stroke="var(--line)" stroke-width="10" />
   {#if filled > 0}
     <circle
@@ -14,7 +14,7 @@
       cy="50"
       r={R}
       fill="none"
-      stroke={ratio > 1 ? 'var(--bad)' : 'var(--expense)'}
+      stroke={kind === 'good' ? 'var(--income)' : ratio > 1 ? 'var(--bad)' : 'var(--expense)'}
       stroke-width="10"
       stroke-linecap="round"
       stroke-dasharray="{filled} {C}"

@@ -11,6 +11,11 @@ Svelte 5 + TypeScript + Vite PWA. No server. The app must work fully offline.
 - No third-party scripts or CDNs. Add a dependency only when clearly needed.
 - Never commit real financial data, tokens or passphrases.
 
+## Planning records
+- Installment payments are `debt` entries and count as spending; borrowed or lent money (`opening`) and `asset` buys and sales count as neither income nor spending.
+- Goal money stays in the accounts; goal entries only mark it.
+- Adding a store means raising the IndexedDB version in `src/lib/db.ts` and adding it to `COLLECTIONS`.
+
 ## Layout
 `src/lib` data and logic · `src/screens` · `src/components` · `tests` (Vitest)
 

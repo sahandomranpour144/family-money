@@ -18,6 +18,14 @@ export function parseAmount(input: string): number {
   return Number.isSafeInteger(n) ? n : 0;
 }
 
+/** A quantity such as 12.5 grams; accepts the Persian decimal mark and slash. */
+export function parseDecimal(input: string): number {
+  const [whole = '', ...rest] = input.replace(/[٫/]/g, '.').split('.');
+  const fraction = rest.join('').replace(/[^0-9۰-۹٠-٩]/g, '');
+  if (!fraction) return parseAmount(whole);
+  return parseAmount(whole) + parseAmount(fraction) / 10 ** fraction.length;
+}
+
 export function formatNumber(n: number, lang: Lang, maxFraction = 0): string {
   return new Intl.NumberFormat(lang === 'fa' ? 'fa-IR' : 'en-US', { maximumFractionDigits: maxFraction }).format(n);
 }

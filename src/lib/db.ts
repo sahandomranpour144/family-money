@@ -1,18 +1,26 @@
-import type { Data } from './types';
+import { COLLECTIONS, emptyData } from './sync/merge';
+import type { Base, Data } from './types';
 
 const NAME = 'family-money';
-const STORES = ['members', 'accounts', 'categories', 'txns', 'prefs'] as const;
+const STORES = [...COLLECTIONS, 'prefs'] as const;
 export type StoreName = (typeof STORES)[number];
 
 let opening: Promise<IDBDatabase> | undefined;
 
 function open(): Promise<IDBDatabase> {
   return (opening ??= new Promise((resolve, reject) => {
-    const request = indexedDB.open(NAME, 1);
+    // Raise the version whenever a store is added; existing stores and their data are kept.
+    const request = indexedDB.open(NAME, 2);
     request.onupgradeneeded = () => {
-      for (const name of STORES) request.result.createObjectStore(name, { keyPath: 'id' });
+      for (const name of STORES) {
+        if (!request.result.objectStoreNames.contains(name)) request.result.createObjectStore(name, { keyPath: 'id' });
+      }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      // Let a newer version of the app, open elsewhere, upgrade the database.
+      request.result.onversionchange = () => request.result.close();
+      resolve(request.result);
+    };
     request.onerror = () => reject(request.error);
   }));
 }
@@ -48,11 +56,7 @@ export async function remove(store: StoreName, id: string): Promise<void> {
 }
 
 export async function loadData(): Promise<Data> {
-  const [members, accounts, categories, txns] = await Promise.all([
-    getAll<Data['members'][number]>('members'),
-    getAll<Data['accounts'][number]>('accounts'),
-    getAll<Data['categories'][number]>('categories'),
-    getAll<Data['txns'][number]>('txns'),
-  ]);
-  return { members, accounts, categories, txns };
+  const data = emptyData();
+  await Promise.all(COLLECTIONS.map(async (key) => ((data[key] as Base[]) = await getAll<Base>(key))));
+  return data;
 }

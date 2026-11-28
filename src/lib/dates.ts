@@ -69,6 +69,13 @@ export function monthName(key: string, lang: Lang): string {
   return MONTHS[lang][Number(key.split('-')[1]) - 1];
 }
 
+/** Same Jalali day `months` later, pulled back to the month's last day when it does not exist. */
+export function addJalaliMonths(iso: string, months: number): string {
+  const { jy, jm, jd } = jalali(iso);
+  const [y, m] = shiftMonth(`${jy}-${pad(jm)}`, months).split('-').map(Number);
+  return fromJalali({ jy: y, jm: m, jd: Math.min(jd, monthLength(y, m)) });
+}
+
 /** Last Gregorian day of a Jalali month. */
 export function monthEnd(key: string): string {
   const [jy, jm] = key.split('-').map(Number);

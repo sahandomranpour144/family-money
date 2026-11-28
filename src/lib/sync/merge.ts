@@ -1,8 +1,19 @@
 import type { Base, Data } from '../types';
 
-export const COLLECTIONS = ['members', 'accounts', 'categories', 'txns'] as const;
+export const COLLECTIONS = [
+  'members',
+  'accounts',
+  'categories',
+  'txns',
+  'budgets',
+  'goals',
+  'goalEntries',
+  'debts',
+  'assets',
+  'assetValues',
+] as const;
 
-export const emptyData = (): Data => ({ members: [], accounts: [], categories: [], txns: [] });
+export const emptyData = (): Data => Object.fromEntries(COLLECTIONS.map((key) => [key, []])) as unknown as Data;
 
 /** JSON with sorted keys, so equal records always give equal text. */
 export function stable(value: unknown): string {

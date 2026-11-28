@@ -1,7 +1,7 @@
 import { live } from './calc';
 import * as db from './db';
 import { DEFAULT_CATEGORIES, DEFAULT_MEMBERS } from './defaults';
-import { COLLECTIONS, countRecords, merge, newer } from './sync/merge';
+import { COLLECTIONS, countRecords, emptyData, merge, newer } from './sync/merge';
 import type { Account, Base, Category, Data, Member, Prefs, Txn } from './types';
 
 const defaultPrefs: Prefs = {
@@ -15,7 +15,7 @@ const defaultPrefs: Prefs = {
 class Store {
   ready = $state(false);
   error = $state('');
-  data = $state.raw<Data>({ members: [], accounts: [], categories: [], txns: [] });
+  data = $state.raw<Data>(emptyData());
   prefs = $state<Prefs>({ ...defaultPrefs });
 
   members = $derived(live(this.data.members).sort((a, b) => a.id.localeCompare(b.id)));
@@ -26,6 +26,9 @@ class Store {
   );
   categories = $derived(live(this.data.categories).sort((a, b) => a.order - b.order));
   txns = $derived(live(this.data.txns));
+  goals = $derived(live(this.data.goals));
+  debts = $derived(live(this.data.debts));
+  assets = $derived(live(this.data.assets));
 
   async init() {
     try {
@@ -52,7 +55,7 @@ class Store {
   /** Called after a change made on this phone (not after a merge). */
   onchange: () => void = () => {};
 
-  private async save<K extends keyof Data>(key: K, item: Data[K][number]) {
+  async save<K extends keyof Data>(key: K, item: Data[K][number]) {
     // Always later than the version being replaced, even if the other phone's clock runs ahead.
     const previous = (this.data[key] as Base[]).find((i) => i.id === item.id);
     const record = { ...item, updatedAt: Math.max(Date.now(), (previous?.updatedAt ?? 0) + 1) };

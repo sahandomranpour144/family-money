@@ -1,6 +1,6 @@
 <script lang="ts">
   import TxnRow from '../components/TxnRow.svelte';
-  import { newestFirst } from '../lib/calc';
+  import { isRepayment, newestFirst } from '../lib/calc';
   import { formatDay } from '../lib/dates';
   import { t } from '../lib/i18n';
   import { store } from '../lib/store.svelte';
@@ -32,7 +32,8 @@
     for (const x of matches.slice(0, limit)) {
       let group = groups[groups.length - 1];
       if (group?.date !== x.date) {
-        const spent = matches.filter((m) => m.date === x.date && m.type === 'expense').reduce((s, m) => s + m.amount, 0);
+        const spent = matches.filter((m) => m.date === x.date && (m.type === 'expense' || isRepayment(m)))
+          .reduce((s, m) => s + Math.abs(m.amount), 0);
         groups.push((group = { date: x.date, items: [], spent }));
       }
       group.items.push(x);

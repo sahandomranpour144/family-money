@@ -1,6 +1,8 @@
 <script lang="ts">
   import History from './screens/History.svelte';
   import Home from './screens/Home.svelte';
+  import Insights from './screens/Insights.svelte';
+  import Plan, { type Section } from './screens/Plan.svelte';
   import Settings from './screens/Settings.svelte';
   import Setup from './screens/Setup.svelte';
   import TxnSheet from './screens/TxnSheet.svelte';
@@ -9,7 +11,8 @@
   import { sync } from './lib/sync.svelte';
   import type { Txn } from './lib/types';
 
-  type Tab = 'home' | 'history' | 'settings';
+  type Tab = 'home' | 'history' | 'plan' | 'insights' | 'settings';
+  let section = $state<Section>('budgets');
   let tab = $state<Tab>('home');
   /** null = closed, undefined = new entry, Txn = editing */
   let editing = $state<Txn | undefined | null>(null);
@@ -42,7 +45,16 @@
 {:else if store.ready}
   <main>
     {#if tab === 'home'}
-      <Home onedit={(x) => (editing = x)} onhistory={() => go('history')} />
+      <Home
+        onedit={(x) => (editing = x)}
+        onhistory={() => go('history')}
+        onsettings={() => go('settings')}
+        onplan={(s) => ((section = s), go('plan'))}
+      />
+    {:else if tab === 'plan'}
+      <Plan bind:section />
+    {:else if tab === 'insights'}
+      <Insights />
     {:else if tab === 'history'}
       <History onedit={(x) => (editing = x)} />
     {:else}
@@ -54,7 +66,8 @@
     <button aria-current={tab === 'home'} onclick={() => go('home')}><span>🏠</span>{t('home')}</button>
     <button aria-current={tab === 'history'} onclick={() => go('history')}><span>📋</span>{t('history')}</button>
     <button class="fab" aria-label={t('add')} onclick={() => (editing = undefined)}>+</button>
-    <button aria-current={tab === 'settings'} onclick={() => go('settings')}><span>⚙️</span>{t('settings')}</button>
+    <button aria-current={tab === 'plan'} onclick={() => go('plan')}><span>🎯</span>{t('plan')}</button>
+    <button aria-current={tab === 'insights'} onclick={() => go('insights')}><span>📊</span>{t('insights')}</button>
   </nav>
 
   {#if editing !== null}
@@ -73,7 +86,7 @@
     bottom: 0;
     inset-inline: 0;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     align-items: center;
     background: var(--card);
     border-top: 1px solid var(--ring);

@@ -9,7 +9,8 @@
   let { txn, onclose }: { txn?: Txn; onclose: () => void } = $props();
 
   const original = untrack(() => txn);
-  const isAdjust = original?.type === 'adjust';
+  // Corrections, loan and asset movements keep their type and direction; only the details are edited.
+  const isSigned = !!original && ['adjust', 'debt', 'asset'].includes(original.type);
   const known = (id?: string) => store.accounts.some((a) => a.id === id);
   const firstAccount = known(store.prefs.lastAccountId) ? store.prefs.lastAccountId : (store.accounts[0]?.id ?? '');
 
@@ -59,11 +60,12 @@
     busy = true;
     try {
       await store.saveTxn({
+        ...original,
         id: original?.id ?? newId(),
         createdAt: original?.createdAt ?? Date.now(),
         updatedAt: 0,
         type,
-        amount: isAdjust && original!.amount < 0 ? -amount : amount,
+        amount: isSigned && original!.amount < 0 ? -amount : amount,
         accountId,
         toAccountId: type === 'transfer' ? toAccountId : undefined,
         categoryId: type === 'expense' || type === 'income' ? categoryId : undefined,
@@ -93,8 +95,8 @@
 <div class="sheet" role="dialog" aria-modal="true" aria-label={t('add')}>
   <header class="row between">
     <button class="link" onclick={onclose}>{t('cancel')}</button>
-    {#if isAdjust}
-      <b>{t('adjust')}</b>
+    {#if isSigned}
+      <b>{t(original!.type)}</b>
     {:else}
       <div class="chips">
         {#each ['expense', 'income', 'transfer'] as const as x (x)}

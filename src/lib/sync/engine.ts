@@ -15,13 +15,13 @@ export interface Local {
 
 const byId = (a: Base, b: Base) => (a.id < b.id ? -1 : 1);
 
-/** One file for people, accounts and categories; one per Jalali month of entries. */
+/** One file for everything that is not an entry; one per Jalali month of entries. */
 export function split(data: Data): Map<string, string> {
   const files = new Map<string, Data>([['core.json', emptyData()]]);
   const core = files.get('core.json')!;
-  core.members = [...data.members].sort(byId);
-  core.accounts = [...data.accounts].sort(byId);
-  core.categories = [...data.categories].sort(byId);
+  for (const key of COLLECTIONS) {
+    if (key !== 'txns') (core[key] as Base[]) = [...(data[key] as Base[])].sort(byId);
+  }
   for (const t of [...data.txns].sort(byId)) {
     const name = `txns-${monthKey(t.date)}.json`;
     if (!files.has(name)) files.set(name, emptyData());

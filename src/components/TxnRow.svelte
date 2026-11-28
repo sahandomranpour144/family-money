@@ -9,15 +9,18 @@
   const category = $derived(store.categories.find((c) => c.id === txn.categoryId));
   const accountName = (id?: string) => store.data.accounts.find((a) => a.id === id)?.name ?? '';
   const member = $derived(store.members.find((m) => m.id === txn.memberId));
-  const title = $derived(category ? categoryName(category) : t(txn.type));
-  const icon = $derived(category?.icon ?? (txn.type === 'transfer' ? '🔁' : '⚖️'));
+  const linked = $derived(
+    store.data.debts.find((d) => d.id === txn.debtId) ?? store.data.assets.find((a) => a.id === txn.assetId),
+  );
+  const title = $derived(category ? categoryName(category) : (linked?.name ?? t(txn.type)));
+  const icon = $derived(category?.icon ?? { transfer: '🔁', debt: '🏦', asset: '🪙' }[txn.type as string] ?? '⚖️');
   const where = $derived(
     txn.type === 'transfer'
       ? `${accountName(txn.accountId)} ${store.prefs.lang === 'fa' ? '←' : '→'} ${accountName(txn.toAccountId)}`
       : accountName(txn.accountId),
   );
   const sign = $derived(
-    txn.type === 'expense' ? '−' : txn.type === 'income' ? '+' : txn.type === 'adjust' ? (txn.amount < 0 ? '−' : '+') : '',
+    txn.type === 'expense' ? '−' : txn.type === 'income' ? '+' : txn.type === 'transfer' ? '' : txn.amount < 0 ? '−' : '+',
   );
 </script>
 
