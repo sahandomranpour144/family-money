@@ -134,6 +134,7 @@ const strings = {
   plan: ['Plan', 'برنامه'],
   insights: ['Insights', 'گزارش'],
   remaining: ['Remaining', 'باقی‌مانده'],
+  guide: ['How to use', 'راهنما'],
   none: ['None', 'هیچ‌کدام'],
   amount: ['Amount', 'مبلغ'],
   debt: ['Loan or debt', 'وام و بدهی'],

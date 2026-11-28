@@ -18,7 +18,7 @@ Other commands: `npm test`, `npm run check`, `npm run build`, `npm run preview` 
 | Phone connection check | Passed on one iPhone |
 | Sharing between phones, encryption, backup file | Built and unit tested; not yet run against real GitHub ([setup](docs/sharing-setup.md)) |
 | Budgets, savings goals, loans, assets, insights | Done |
-| Install guide | Not started |
+| User guide (in the app: Settings → How to use) | Done |
 
 Do not enter real data until sharing or a backup file has been tried on the phones.
 

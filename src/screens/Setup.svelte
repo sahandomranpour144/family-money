@@ -1,5 +1,6 @@
 <script lang="ts">
   import MoneyInput from '../components/MoneyInput.svelte';
+  import Guide from './Guide.svelte';
   import Join from './Join.svelte';
   import { t } from '../lib/i18n';
   import { newId, store } from '../lib/store.svelte';
@@ -14,6 +15,7 @@
   ]);
   let error = $state('');
   let joining = $state(false);
+  let reading = $state(false);
 
   async function start() {
     const accounts = rows.filter((r) => r.name.trim());
@@ -32,7 +34,9 @@
   }
 </script>
 
-{#if joining}
+{#if reading}
+  <Guide onback={() => (reading = false)} />
+{:else if joining}
   <Join onback={() => (joining = false)} />
 {:else}
 <div class="stack">
@@ -42,6 +46,7 @@
   </div>
   <h1>{t('welcome')} 👋</h1>
   <p class="muted">{t('welcomeText')}</p>
+  <button class="chip" onclick={() => (reading = true)}>📖 {t('guide')}</button>
   <button class="chip" onclick={() => (joining = true)}>🔗 {t('join')}</button>
 
   <div class="card stack">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Guide from './screens/Guide.svelte';
   import History from './screens/History.svelte';
   import Home from './screens/Home.svelte';
   import Insights from './screens/Insights.svelte';
@@ -11,7 +12,7 @@
   import { sync } from './lib/sync.svelte';
   import type { Txn } from './lib/types';
 
-  type Tab = 'home' | 'history' | 'plan' | 'insights' | 'settings';
+  type Tab = 'home' | 'history' | 'plan' | 'insights' | 'settings' | 'guide';
   let section = $state<Section>('budgets');
   let tab = $state<Tab>('home');
   /** null = closed, undefined = new entry, Txn = editing */
@@ -57,8 +58,10 @@
       <Insights />
     {:else if tab === 'history'}
       <History onedit={(x) => (editing = x)} />
+    {:else if tab === 'guide'}
+      <Guide onback={() => go('settings')} />
     {:else}
-      <Settings />
+      <Settings onguide={() => go('guide')} />
     {/if}
   </main>
 

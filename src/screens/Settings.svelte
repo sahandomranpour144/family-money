@@ -8,6 +8,8 @@
   import type { CategoryType } from '../lib/types';
   import { accountIcon, categoryName, memberName, num } from '../lib/view';
 
+  let { onguide }: { onguide: () => void } = $props();
+
   /** Account id being edited, or 'new'. */
   let open = $state('');
   let catType = $state<CategoryType>('expense');
@@ -35,6 +37,7 @@
 <div class="stack">
   <h1>{t('settings')}</h1>
 
+  <button class="primary" onclick={onguide}>📖 {t('guide')}</button>
   <SharingCard />
   <BackupCard />
 
